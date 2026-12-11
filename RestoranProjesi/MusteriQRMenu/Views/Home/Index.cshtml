@@ -1,0 +1,498 @@
+﻿@model IEnumerable<MusteriQRMenu.Models.Kategoriler>
+@{
+    Layout = null; 
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Premium Cafe Menü</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #ffffff 0%, #f4f4f6 100%); color: #2c3e50; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+        .header { text-align: center; padding: 35px 20px 20px 20px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(0,0,0,0.03); }
+        .header h1 { font-family: 'Playfair Display', serif; margin: 0; font-size: 28px; color: #1a1a1a; letter-spacing: 1px; }
+        .header p { margin: 5px 0 0 0; color: #7f8c8d; font-size: 13px; font-weight: 500; }
+        .menu-container { padding: 20px 15px 120px 15px; max-width: 600px; margin: 0 auto; }
+        .kategori-btn { width: 100%; background: white; border: 1px solid #eaeaea; padding: 22px 20px; margin-bottom: 12px; border-radius: 14px; font-size: 17px; font-weight: 500; text-align: left; color: #2c3e50; box-shadow: 0 4px 15px rgba(0,0,0,0.02); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s ease; }
+        .kategori-btn:active { transform: scale(0.98); background: #fafafa; }
+        .kategori-btn i { font-style: normal; color: #bdc3c7; font-size: 20px; font-weight: 500; }
+        .ust-bar { display: flex; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #eaeaea; }
+        .geri-btn { font-size: 24px; color: #1a1a1a; cursor: pointer; margin-right: 15px; padding: 5px 10px; background: white; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .secili-kategori-baslik { font-family: 'Playfair Display', serif; font-size: 22px; margin: 0; color: #1a1a1a; }
+        .urun-kart { display: flex; background: white; border-radius: 14px; padding: 12px; margin-bottom: 15px; box-shadow: 0 6px 20px rgba(0,0,0,0.03); border: 1px solid #f4f4f4; transition: transform 0.2s; }
+        .urun-kart:active { transform: scale(0.98); }
+        .urun-resim { width: 100px; height: 100px; border-radius: 10px; object-fit: cover; background-color: #f8f8f8; }
+        .urun-detay { flex: 1; padding-left: 15px; display: flex; flex-direction: column; justify-content: center; }
+        .urun-detay h3 { margin: 0 0 4px 0; font-size: 15px; font-weight: 600; color: #1a1a1a; }
+        .urun-detay p { margin: 0 0 10px 0; font-size: 12px; color: #95a5a6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
+        .urun-alt { display: flex; justify-content: space-between; align-items: center; }
+        .urun-fiyat { font-weight: 600; font-size: 16px; color: #2c3e50; }
+        .ekle-btn { background: #1a1a1a; color: white; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; font-weight: 300; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .sandalye-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.98); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .sandalye-overlay h2 { font-family: 'Playfair Display', serif; color: #1a1a1a; font-size: 36px; margin-bottom: 5px;}
+        .sandalye-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 85%; max-width: 350px; margin-top: 35px;}
+        .sandalye-grid a { padding: 25px 0; font-size: 20px; background: white; border: 1px solid #eaeaea; color: #2c3e50; border-radius: 16px; text-align: center; text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,0.04); font-weight: 500; }
+        
+        .alt-butonlar { position: fixed; bottom: 25px; left: 0; width: 100%; display: flex; justify-content: flex-end; padding: 0 20px; z-index: 100; pointer-events: none; }
+        .odeme-yuzen { margin-right: auto; background: white; color: #1a1a1a; padding: 16px 25px; border-radius: 30px; border: 1px solid #eaeaea; font-size: 15px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.08); display: none; align-items: center; gap: 8px; cursor: pointer; pointer-events: auto; transition: 0.2s; }
+        .odeme-yuzen:active { transform: scale(0.95); background: #fafafa; }
+        .sepet-yuzen { background: #1a1a1a; color: white; padding: 16px 25px; border-radius: 30px; font-size: 15px; font-weight: 500; box-shadow: 0 15px 30px rgba(0,0,0,0.2); display: none; align-items: center; gap: 8px; cursor: pointer; pointer-events: auto; transition: 0.2s; }
+        .sepet-yuzen:active { transform: scale(0.95); }
+        
+        #sepetDetayEkrani, #odemeModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fcfcfc; z-index: 1000; overflow-y: auto; padding: 20px; }
+        .sepet-ust { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eaeaea; padding-bottom: 15px; margin-bottom: 20px; }
+        .sepet-kapat { font-size: 24px; color: #1a1a1a; cursor: pointer; background: white; padding: 5px 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .sepet-baslik { font-family: 'Playfair Display', serif; font-size: 24px; margin: 0; color: #1a1a1a; }
+        .sepet-liste { margin-bottom: 20px; }
+        .sepet-liste-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed #eaeaea; font-size: 15px; color: #2c3e50; }
+        .sepet-toplam { font-size: 20px; font-weight: 600; text-align: right; color: #1a1a1a; margin-bottom: 30px; }
+        .not-alani { width: 100%; height: 100px; border: 1px solid #eaeaea; border-radius: 12px; padding: 15px; font-family: 'Poppins', sans-serif; font-size: 14px; margin-bottom: 30px; resize: none; outline: none; }
+        .not-alani:focus { border-color: #1a1a1a; }
+        .onayla-btn { width: 100%; background: #1a1a1a; color: white; border: none; padding: 18px; border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.15); transition: 0.2s; }
+        .onayla-btn:disabled { background: #bdc3c7; box-shadow: none; cursor: not-allowed; }
+        
+        .miktar-kontrol { display: flex; align-items: center; gap: 10px; }
+        .miktar-btn { background: #f4f4f4; border: none; width: 28px; height: 28px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .miktar-btn:active { background: #e0e0e0; }
+        
+        .odeme-toplam-gosterge { font-size: 32px; font-family: 'Playfair Display', serif; font-weight: bold; text-align: center; margin: 25px 0; color: #1a1a1a; }
+        .odeme-tab-container { display: flex; border-bottom: 2px solid #eaeaea; margin-bottom: 20px; }
+        .odeme-tab { flex: 1; text-align: center; padding: 12px 0; font-weight: 600; color: #95a5a6; cursor: pointer; transition: 0.3s; font-size: 14px; }
+        .odeme-tab.aktif { color: #1a1a1a; border-bottom: 2px solid #1a1a1a; margin-bottom: -2px; }
+        .odeme-urun-liste { max-height: 250px; overflow-y: auto; margin-bottom: 15px; border: 1px solid #eaeaea; border-radius: 10px; padding: 10px; background: white; }
+        .odeme-urun-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #eaeaea; font-size: 15px; cursor: pointer; }
+        .odeme-urun-item:last-child { border-bottom: none; }
+        .odeme-input { width: 100%; padding: 15px; border: 1px solid #eaeaea; border-radius: 12px; font-size: 18px; font-weight: 600; font-family: 'Poppins'; margin-top: 10px; outline: none; text-align: center; }
+        .odeme-input:focus { border-color: #1a1a1a; }
+        .chk-urun { width: 20px; height: 20px; accent-color: #1a1a1a; }
+        .kilit-mesaj { background: #fff3cd; color: #856404; padding: 15px; border-radius: 10px; font-size: 14px; text-align: center; margin-bottom: 15px; display: none; }
+        
+        #basariliOdemeEkrani { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #ffffff; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+        @@keyframes popIn { 0% { transform: scale(0); opacity: 0; } 80% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+@{
+    string sandalyeRakam = ViewBag.SandalyeNo != null ? ViewBag.SandalyeNo.ToString().Replace("S", "") : "?";
+}
+
+@if (ViewBag.SandalyeSecildiMi != true)
+{
+    <div class="sandalye-overlay">
+        <h2>Hoş Geldiniz</h2>
+        <p style="color: #95a5a6; text-align: center; font-size: 14px; margin-top: 10px;">Lütfen oturduğunuz yeri seçiniz.</p>
+        <div class="sandalye-grid">
+            <a href="?masaId=@ViewBag.MasaId&token=@ViewBag.Token&seciliSandalye=S1">Sandalye 1</a>
+            <a href="?masaId=@ViewBag.MasaId&token=@ViewBag.Token&seciliSandalye=S2">Sandalye 2</a>
+            <a href="?masaId=@ViewBag.MasaId&token=@ViewBag.Token&seciliSandalye=S3">Sandalye 3</a>
+            <a href="?masaId=@ViewBag.MasaId&token=@ViewBag.Token&seciliSandalye=S4">Sandalye 4</a>
+        </div>
+    </div>
+}
+
+<div class="header">
+    <h1>Cafe de Pera</h1>
+    <p>Masa @ViewBag.MasaId • Sandalye: @sandalyeRakam</p>
+</div>
+
+<div id="anaKategoriEkrani" class="menu-container">
+    @if(Model != null)
+    {
+        foreach (var kategori in Model)
+        {
+            <div class="kategori-btn" onclick="sayfaGecis('kat-@kategori.KategoriId', '@kategori.KategoriAdi')">
+                @kategori.KategoriAdi
+                <i>❯</i>
+            </div>
+        }
+    }
+</div>
+
+<div id="urunEkrani" class="menu-container" style="display: none;">
+    <div class="ust-bar">
+        <div class="geri-btn" onclick="geriDon()">←</div>
+        <h2 class="secili-kategori-baslik" id="seciliKategoriBaslik">Kategori</h2>
+    </div>
+
+    @if(Model != null)
+    {
+        foreach (var kategori in Model)
+        {
+            <div class="urun-grubu" id="kat-@kategori.KategoriId" style="display: none;">
+                @foreach (var urun in kategori.Urunlers)
+                {
+                    <div class="urun-kart">
+                        <img class="urun-resim" src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=200&q=80" alt="@urun.UrunAdi">
+                        <div class="urun-detay">
+                            <h3>@urun.UrunAdi</h3>
+                            <p>Özenle hazırlanmış, taze lezzet.</p>
+                            <div class="urun-alt">
+                                <span class="urun-fiyat">@urun.BirimFiyat ₺</span>
+                                <button class="ekle-btn" onclick="sepeteEkle(@urun.UrunId, '@urun.UrunAdi.Replace("'", "\\'")', @urun.BirimFiyat.ToString().Replace(",", "."))">+</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+<div class="alt-butonlar">
+    <div class="odeme-yuzen" id="odemeYuzenBtn" onclick="odemeEkraniAc()">
+        💳 Ödeme Yap
+    </div>
+    <div class="sepet-yuzen" id="sepetBtn" onclick="sepetiAc()">
+        🛒 Sepet (<span id="sepetAdet">0</span>)
+    </div>
+</div>
+
+<div id="sepetDetayEkrani">
+    <div class="sepet-ust">
+        <div class="sepet-kapat" onclick="sepetiKapat()">✕</div>
+        <h2 class="sepet-baslik">Sipariş Özeti</h2>
+    </div>
+    
+    <div class="sepet-liste" id="sepetListeHTML"></div>
+    <div class="sepet-toplam" id="sepetToplamFiyat">Toplam: 0 ₺</div>
+
+    <h3 style="font-size: 16px; margin-bottom: 10px;">Sipariş Notunuz</h3>
+    <textarea class="not-alani" id="txtSiparisNotu" placeholder="Eklemek istediğiniz bir detay var mı? (Örn: Kahve şekersiz olsun)"></textarea>
+
+    <button class="onayla-btn" id="btnSiparişiOnayla" onclick="siparisVer()">Siparişi Onayla</button>
+</div>
+
+<div id="odemeModal">
+    <div class="sepet-ust">
+        <div class="sepet-kapat" onclick="odemeEkraniKapat()">✕</div>
+        <h2 class="sepet-baslik">Hesap Ödeme</h2>
+    </div>
+
+    <div class="odeme-toplam-gosterge">Kalan: <span id="lblKalanTutar">0</span> ₺</div>
+
+    <div class="odeme-tab-container">
+        <div class="odeme-tab aktif" onclick="odemeTabDegistir(1)" id="tabBtn1">Ürün Öde</div>
+        <div class="odeme-tab" onclick="odemeTabDegistir(2)" id="tabBtn2">Hesabı Böl</div>
+        <div class="odeme-tab" onclick="odemeTabDegistir(3)" id="tabBtn3">Tutar Gir</div>
+    </div>
+
+    <div id="kilitMesaj" class="kilit-mesaj">
+        ⚠️ Kısmi tutar ödemesi veya hesap bölme yapıldığı için ürün bazlı ödeme sistemi güvenlik amacıyla kilitlenmiştir. Lütfen "Tutar Gir" sekmesinden devam ediniz.
+    </div>
+
+    <div class="odeme-icerik" id="tabIcerik1" style="display:block;">
+        <div class="odeme-urun-liste" id="odemeUrunListesiHTML"></div>
+        <button class="onayla-btn" id="btnUrunOde" onclick="seciliUrunleriOde()" disabled>Seçili Ürünleri Öde (<span id="seciliUrunToplam">0</span> ₺)</button>
+    </div>
+
+    <div class="odeme-icerik" id="tabIcerik2" style="display:none;">
+        <label style="font-size:14px; color:#7f8c8d; display:block; text-align:center;">Hesap Kaç Kişiye Bölünecek?</label>
+        <div style="display:flex; justify-content:center; gap:15px; margin-top:15px;">
+            <button class="miktar-btn" style="width:40px; height:40px; font-size:20px;" onclick="kisiSayisiDegistir(-1)">-</button>
+            <input type="number" id="txtKisiSayisi" value="2" readonly style="width:70px; text-align:center; border:1px solid #eaeaea; border-radius:10px; font-weight:bold; font-size:20px;">
+            <button class="miktar-btn" style="width:40px; height:40px; font-size:20px;" onclick="kisiSayisiDegistir(1)">+</button>
+        </div>
+        <div style="margin-top:25px; font-size:20px; font-weight:600; text-align:center; color:#1a1a1a;">Kişi Başı: <span id="lblKisiBasiTutar">0</span> ₺</div>
+        <button class="onayla-btn" style="margin-top:25px;" onclick="kisiBasiOde()">Kişi Başı Tutarı Öde</button>
+    </div>
+
+    <div class="odeme-icerik" id="tabIcerik3" style="display:none;">
+        <label style="font-size:14px; color:#7f8c8d; display:block; text-align:center;">Ödemek İstediğiniz Tutar (₺)</label>
+        <input type="number" id="txtOzelTutar" class="odeme-input" placeholder="0.00" oninput="ozelTutarHesapla()">
+        <button class="onayla-btn" id="btnOzelTutarOde" style="margin-top:20px;" onclick="ozelTutarOde()" disabled>Tutarı Öde</button>
+    </div>
+</div>
+
+<div id="basariliOdemeEkrani">
+    <div style="font-size: 90px; margin-bottom: 20px; animation: popIn 0.5s ease;">✅</div>
+    <h2 style="font-family: 'Playfair Display', serif; color: #1a1a1a; font-size: 32px; margin-bottom: 15px;">Ödeme Tamamlandı</h2>
+    <p style="color: #7f8c8d; font-size: 16px; line-height: 1.6; max-width: 80%;">
+        Hesabınızın tamamı başarıyla ödendi.<br>
+        Lütfen bekleyiniz, masanıza adisyon fişiniz geliyor...<br><br>
+        Bizi tercih ettiğiniz için teşekkür ederiz.<br>Afiyet olsun! ☕
+    </p>
+</div>
+
+<script>
+    function sayfaGecis(kategoriId, kategoriAdi) {
+        document.getElementById('anaKategoriEkrani').style.display = 'none';
+        document.getElementById('urunEkrani').style.display = 'block';
+        document.getElementById('seciliKategoriBaslik').innerText = kategoriAdi;
+        var gruplar = document.getElementsByClassName('urun-grubu');
+        for(var i=0; i<gruplar.length; i++) { gruplar[i].style.display = 'none'; }
+        document.getElementById(kategoriId).style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    function geriDon() {
+        document.getElementById('urunEkrani').style.display = 'none';
+        document.getElementById('anaKategoriEkrani').style.display = 'block';
+    }
+
+    var sepetDetay = [];
+    var masadakiSiparisler = [];
+    var masaKalanTutar = 0;
+    var antiBugKilitli = false;
+    
+    function sepeteEkle(id, ad, fiyat) {
+        var urun = sepetDetay.find(function(u) { return u.id === id; });
+        if (urun) { urun.adet++; } else { sepetDetay.push({ id: id, ad: ad, fiyat: fiyat, adet: 1 }); }
+        sepetiGuncelle();
+        if (navigator.vibrate) navigator.vibrate(40);
+    }
+
+    function miktarDegistir(id, miktar) {
+        var urun = sepetDetay.find(function(u) { return u.id === id; });
+        if (urun) {
+            urun.adet += miktar;
+            if (urun.adet <= 0) { sepetDetay = sepetDetay.filter(function(u) { return u.id !== id; }); }
+            sepetiGuncelle(); sepetiAc(); 
+            if (sepetDetay.length === 0) sepetiKapat();
+        }
+    }
+
+    function sepetiGuncelle() {
+        var toplamAdet = 0;
+        for (var i = 0; i < sepetDetay.length; i++) { toplamAdet += sepetDetay[i].adet; }
+        document.getElementById('sepetAdet').innerText = toplamAdet;
+        if (toplamAdet > 0) { document.getElementById('sepetBtn').style.display = 'flex'; } else { document.getElementById('sepetBtn').style.display = 'none'; }
+    }
+
+    function sepetiAc() {
+        var listeHTML = ""; var toplamFiyat = 0;
+        for (var i = 0; i < sepetDetay.length; i++) {
+            var urun = sepetDetay[i]; var satirToplam = urun.fiyat * urun.adet; toplamFiyat += satirToplam;
+            listeHTML += "<div class='sepet-liste-item'>" +
+                "<div style='flex:1; padding-right:10px;'>" + urun.ad + "</div>" +
+                "<div class='miktar-kontrol'><button class='miktar-btn' onclick='miktarDegistir(" + urun.id + ", -1)'>-</button>" +
+                "<span style='width:20px; text-align:center; font-weight:600;'>" + urun.adet + "</span>" +
+                "<button class='miktar-btn' onclick='miktarDegistir(" + urun.id + ", 1)'>+</button></div>" +
+                "<div style='width:60px; text-align:right; font-weight:600;'>" + satirToplam + " ₺</div></div>";
+        }
+        document.getElementById('sepetListeHTML').innerHTML = listeHTML;
+        document.getElementById('sepetToplamFiyat').innerText = "Toplam: " + toplamFiyat + " ₺";
+        document.getElementById('sepetDetayEkrani').style.display = 'block';
+    }
+
+    function sepetiKapat() { document.getElementById('sepetDetayEkrani').style.display = 'none'; }
+
+    function siparisVer() {
+        var sepetIdleri = [];
+        for (var i = 0; i < sepetDetay.length; i++) {
+            for (var j = 0; j < sepetDetay[i].adet; j++) {
+                sepetIdleri.push(sepetDetay[i].id);
+            }
+        }
+        if (sepetIdleri.length === 0) return;
+        
+        document.getElementById('btnSiparişiOnayla').innerText = "⏳ İletiliyor...";
+        document.getElementById('btnSiparişiOnayla').disabled = true;
+
+        var musteriNotu = document.getElementById('txtSiparisNotu').value;
+        var siparisData = { MasaId: @ViewBag.MasaId, UrunIdleri: sepetIdleri, SiparisNotu: musteriNotu };
+
+        fetch('/Home/SepetiOnayla', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(siparisData)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert("Siparişiniz baristaya iletildi! ☕");
+                for (var i = 0; i < sepetDetay.length; i++) {
+                    for (var j = 0; j < sepetDetay[i].adet; j++) {
+                        masadakiSiparisler.push({
+                            uid: Math.random().toString(36).substr(2, 9),
+                            ad: sepetDetay[i].ad,
+                            fiyat: sepetDetay[i].fiyat,
+                            odendi: false
+                        });
+                    }
+                }
+                hesapKalanGuncelle();
+                sepetDetay = []; sepetiGuncelle();
+                document.getElementById('txtSiparisNotu').value = "";
+                document.getElementById('btnSiparişiOnayla').innerText = "Siparişi Onayla";
+                document.getElementById('btnSiparişiOnayla').disabled = false;
+                sepetiKapat(); geriDon();
+                document.getElementById('odemeYuzenBtn').style.display = 'flex';
+            } else {
+                alert("Hata: " + data.mesaj);
+                document.getElementById('btnSiparişiOnayla').innerText = "Siparişi Onayla";
+                document.getElementById('btnSiparişiOnayla').disabled = false;
+            }
+        });
+    }
+
+    function hesapKalanGuncelle() {
+        masaKalanTutar = 0;
+        for(var i=0; i<masadakiSiparisler.length; i++) {
+            if(!masadakiSiparisler[i].odendi) masaKalanTutar += masadakiSiparisler[i].fiyat;
+        }
+        document.getElementById('lblKalanTutar').innerText = masaKalanTutar.toFixed(2);
+    }
+
+    function odemeEkraniAc() {
+        hesapKalanGuncelle();
+        if(masaKalanTutar <= 0) {
+            alert("Ödenecek tutar bulunmamaktadır.");
+            document.getElementById('odemeYuzenBtn').style.display = 'none';
+            return;
+        }
+        document.getElementById('odemeModal').style.display = 'block';
+        odemeTabDegistir(1);
+    }
+
+    function odemeEkraniKapat() { document.getElementById('odemeModal').style.display = 'none'; }
+
+    function odemeTabDegistir(tabNo) {
+        document.getElementById('tabBtn1').classList.remove('aktif');
+        document.getElementById('tabBtn2').classList.remove('aktif');
+        document.getElementById('tabBtn3').classList.remove('aktif');
+        document.getElementById('tabIcerik1').style.display = 'none';
+        document.getElementById('tabIcerik2').style.display = 'none';
+        document.getElementById('tabIcerik3').style.display = 'none';
+        
+        document.getElementById('tabBtn' + tabNo).classList.add('aktif');
+        
+        if (tabNo === 1) {
+            if(antiBugKilitli) {
+                document.getElementById('kilitMesaj').style.display = 'block';
+                document.getElementById('tabIcerik1').style.display = 'none';
+            } else {
+                document.getElementById('kilitMesaj').style.display = 'none';
+                document.getElementById('tabIcerik1').style.display = 'block';
+                urunOdemeListesiniDoldur();
+            }
+        } else {
+            document.getElementById('kilitMesaj').style.display = 'none';
+            document.getElementById('tabIcerik' + tabNo).style.display = 'block';
+            if (tabNo === 2) kisiBasiHesapla();
+        }
+    }
+
+    function urunOdemeListesiniDoldur() {
+        var html = "";
+        for(var i=0; i<masadakiSiparisler.length; i++) {
+            if(!masadakiSiparisler[i].odendi) {
+                html += "<label class='odeme-urun-item'>" +
+                        "<div style='flex:1;'>" + masadakiSiparisler[i].ad + "</div>" +
+                        "<div style='font-weight:600; margin-right:15px;'>" + masadakiSiparisler[i].fiyat + " ₺</div>" +
+                        "<input type='checkbox' class='chk-urun' value='" + masadakiSiparisler[i].uid + "' data-fiyat='" + masadakiSiparisler[i].fiyat + "' onchange='seciliUrunHesapla()'>" +
+                        "</label>";
+            }
+        }
+        document.getElementById('odemeUrunListesiHTML').innerHTML = html;
+        seciliUrunHesapla();
+    }
+
+    function seciliUrunHesapla() {
+        var chks = document.getElementsByClassName('chk-urun');
+        var top = 0;
+        for(var i=0; i<chks.length; i++) {
+            if(chks[i].checked) top += parseFloat(chks[i].getAttribute('data-fiyat'));
+        }
+        document.getElementById('seciliUrunToplam').innerText = top.toFixed(2);
+        document.getElementById('btnUrunOde').disabled = (top === 0);
+    }
+
+    function seciliUrunleriOde() {
+        var chks = document.getElementsByClassName('chk-urun');
+        var odenecekUids = [];
+        var topOdeme = 0;
+        for(var i=0; i<chks.length; i++) {
+            if(chks[i].checked) {
+                odenecekUids.push(chks[i].value);
+                topOdeme += parseFloat(chks[i].getAttribute('data-fiyat'));
+            }
+        }
+        for(var i=0; i<masadakiSiparisler.length; i++) {
+            if(odenecekUids.includes(masadakiSiparisler[i].uid)) masadakiSiparisler[i].odendi = true;
+        }
+        odemeIsleminiTamamla("Seçilen Ürünler Ödendi", topOdeme);
+    }
+
+    function kisiSayisiDegistir(val) {
+        var current = parseInt(document.getElementById('txtKisiSayisi').value);
+        current += val;
+        if(current < 2) current = 2;
+        if(current > 20) current = 20;
+        document.getElementById('txtKisiSayisi').value = current;
+        kisiBasiHesapla();
+    }
+
+    function kisiBasiHesapla() {
+        var kisi = parseInt(document.getElementById('txtKisiSayisi').value);
+        var basina = masaKalanTutar / kisi;
+        document.getElementById('lblKisiBasiTutar').innerText = basina.toFixed(2);
+    }
+
+    function kisiBasiOde() {
+        var kisi = parseInt(document.getElementById('txtKisiSayisi').value);
+        var basina = masaKalanTutar / kisi;
+        masaKalanTutar -= basina;
+        antiBugKilitli = true; 
+        odemeIsleminiTamamla("Hesap Bölündü", basina);
+    }
+
+    function ozelTutarHesapla() {
+        var val = parseFloat(document.getElementById('txtOzelTutar').value);
+        if(isNaN(val) || val <= 0 || val > masaKalanTutar) {
+            document.getElementById('btnOzelTutarOde').disabled = true;
+        } else {
+            document.getElementById('btnOzelTutarOde').disabled = false;
+        }
+    }
+
+    function ozelTutarOde() {
+        var val = parseFloat(document.getElementById('txtOzelTutar').value);
+        masaKalanTutar -= val;
+        antiBugKilitli = true;
+        document.getElementById('txtOzelTutar').value = "";
+        odemeIsleminiTamamla("Kısmi Tutar Ödendi", val);
+    }
+
+    function odemeIsleminiTamamla(mesaj, odenenMiktar) {
+        var hesapBitti = false;
+
+        if(mesaj === "Seçilen Ürünler Ödendi") {
+            hesapKalanGuncelle(); 
+        } else {
+            for(var i=0; i<masadakiSiparisler.length; i++) masadakiSiparisler[i].odendi = true;
+            if(masaKalanTutar > 0.01) {
+                masadakiSiparisler.push({ uid: Math.random().toString(36).substr(2, 9), ad: "Kalan Hesap", fiyat: masaKalanTutar, odendi: false });
+            }
+        }
+
+        if(masaKalanTutar <= 0.01) {
+            hesapBitti = true;
+            odemeEkraniKapat();
+            document.getElementById('odemeYuzenBtn').style.display = 'none';
+            masadakiSiparisler = [];
+            
+            document.getElementById('basariliOdemeEkrani').style.display = 'flex';
+        } else {
+            alert("✅ Ödeme başarıyla alındı!\nKalan Tutar: " + masaKalanTutar.toFixed(2) + " ₺");
+            document.getElementById('lblKalanTutar').innerText = masaKalanTutar.toFixed(2);
+            if(mesaj === "Seçilen Ürünler Ödendi") {
+                urunOdemeListesiniDoldur();
+            } else {
+                odemeTabDegistir(3); 
+            }
+            kisiBasiHesapla();
+        }
+        
+        fetch('/Home/OdemeTalebi', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ MasaId: @ViewBag.MasaId, Yontem: mesaj, OdenenTutar: odenenMiktar, HesapKapandi: hesapBitti })
+        }).catch(err => { console.log(err); });
+    }
+</script>
+</body>
+</html>

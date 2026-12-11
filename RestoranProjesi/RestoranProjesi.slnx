@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MusteriQRMenu/MusteriQRMenu.csproj" />
+  <Project Path="RestoranAdminPOS/RestoranAdminPOS.csproj" />
+</Solution>

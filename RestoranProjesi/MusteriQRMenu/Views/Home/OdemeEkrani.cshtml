@@ -1,0 +1,252 @@
+﻿@model IEnumerable<dynamic>
+@{
+    Layout = null; 
+    decimal kalanToplam = ViewBag.KalanToplam;
+    decimal odenenHavuz = ViewBag.OdenenTutar;
+    decimal gercekOdenen = ViewBag.GercekOdenenTutar != null ? ViewBag.GercekOdenenTutar : 0; 
+    
+    decimal toplamHesapGecmisi = kalanToplam + gercekOdenen;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hesabı Öde | RESTO-PRO</title>
+    <style>
+
+        body { background-color: #f5f6fa; color: #2d3436; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .header h2 { color: #FC6076; margin: 0; font-size: 24px; }
+        .header p { color: #636e72; margin: 5px 0 0 0; }
+        
+        .kalan-tutar-kutu { background: #ffffff; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 25px; border: 1px solid #e1e8ed; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .kalan-tutar-kutu h3 { margin: 0; color: #636e72; font-size: 14px; text-transform: uppercase; }
+        .kalan-tutar { font-size: 36px; font-weight: bold; margin: 10px 0 0 0; color: #27ae60; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; background: #ffffff; border: 1px solid #e1e8ed; color: #636e72; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .tab-btn.active { background: #FC6076; color: white; border-color: #FC6076; }
+        
+        .tab-content { display: none; background: #ffffff; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #e1e8ed; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .tab-content.active { display: block; }
+        
+        .urun-liste { list-style: none; padding: 0; margin: 0; }
+        .urun-liste li { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #f1f2f6; align-items: center; }
+        .urun-liste li:last-child { border-bottom: none; }
+        
+        .checkbox-container { display: flex; align-items: center; gap: 15px; cursor: pointer; color: #2d3436; font-weight: 500;}
+        input[type="checkbox"] { width: 22px; height: 22px; accent-color: #FC6076; cursor: pointer; }
+        
+        .input-alan { width: 100%; padding: 15px; background: #fdfdfd; border: 1px solid #dcdde1; color: #2d3436; border-radius: 8px; font-size: 20px; box-sizing: border-box; margin-top: 10px; text-align: center; }
+        .input-alan:focus { outline: none; border-color: #FC6076; }
+        
+        .ode-btn { width: 100%; background: #27ae60; color: white; border: none; padding: 20px; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3); }
+        .ode-btn:active { transform: scale(0.98); background: #219653; }
+        
+        #pos-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.95); z-index: 999; flex-direction: column; justify-content: center; align-items: center; }
+        .spinner { border: 5px solid #f1f2f6; border-top: 5px solid #FC6076; border-radius: 50%; width: 60px; height: 60px; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        #pos-text { font-size: 18px; font-weight: bold; color: #2d3436; }
+        
+        @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="pos-overlay">
+        <div class="spinner"></div>
+        <div id="pos-text">Bankaya Bağlanılıyor...</div>
+    </div>
+
+    <div class="header">
+        <h2>💳 GÜVENLİ ÖDEME</h2>
+        <p>@ViewBag.MasaNo</p>
+    </div>
+
+    @if (toplamHesapGecmisi <= 0)
+    {
+        <div style="text-align:center; padding:50px 20px; background: #ffffff; border-radius:16px; border: 1px solid #e1e8ed; box-shadow: 0 10px 20px rgba(0,0,0,0.05); margin-top: 30px;">
+            <div style="font-size: 60px; margin-bottom: 15px;">🍽️</div>
+            <h2 style="margin:0; font-size: 22px; color: #2d3436;">Henüz Siparişiniz Yok</h2>
+            <p style="margin-top:10px; font-size: 15px; color: #636e72;">Masanıza ait herhangi bir sipariş bulunamadı. Lütfen önce menüden lezzetli ürünlerimizi sepete ekleyerek sipariş verin.</p>
+            <a href="/Home/Index?masaId=@ViewBag.MasaId&token=@ViewBag.Token" style="display:inline-block; margin-top: 20px; padding: 12px 25px; background: #FC6076; color: white; text-decoration: none; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 10px rgba(252, 96, 118, 0.3);">Menüye Dön</a>
+        </div>
+    }
+    else if (kalanToplam <= 0)
+    {
+
+        <div class="kalan-tutar-kutu" style="border-color: #27ae60; background: rgba(39, 174, 96, 0.05);">
+            <h3 style="color: #27ae60;">Ödenen Toplam Tutar</h3>
+            <div class="kalan-tutar" style="color: #27ae60;">@gercekOdenen.ToString("0.00") ₺</div>
+        </div>
+
+        <div style="text-align:center; padding:40px 20px; background: linear-gradient(145deg, #27ae60, #219653); border-radius:16px; box-shadow: 0 10px 20px rgba(39, 174, 96, 0.2);">
+            <div style="font-size: 50px; margin-bottom: 10px;">✅</div>
+            <h2 style="margin:0; font-size: 26px; color: white;">ÖDEME BAŞARILI</h2>
+            <p style="margin-top:10px; font-size: 15px; color: #e8f8f5;">Bizi tercih ettiğiniz için teşekkür ederiz.</p>
+            
+            <div style="margin-top: 25px; padding: 15px; background: rgba(0,0,0,0.15); border-radius: 10px; border: 1px dashed rgba(255,255,255,0.3);">
+                <p style="margin: 0; font-size: 16px; font-weight: bold; color: white;">🧾 Fişiniz masanıza geliyor, lütfen bekleyiniz.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+
+        <div class="kalan-tutar-kutu">
+            <h3>Ödenecek Toplam Tutar</h3>
+            <div class="kalan-tutar">@kalanToplam.ToString("0.00") ₺</div>
+        </div>
+
+        @if (odenenHavuz > 0)
+        {
+            <div style="background: rgba(252, 96, 118, 0.05); border: 1px solid #FC6076; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+                <p style="color: #FC6076; margin: 0; font-size: 13px;">⚠️ Bu masada <b>havuz ödemesi (@odenenHavuz ₺)</b> yapıldığı için ürün seçimi kapatılmıştır. Lütfen kalanı girin veya bölün.</p>
+            </div>
+        }
+
+        <div class="tabs">
+            @if (odenenHavuz == 0)
+            {
+                <button class="tab-btn active" onclick="tabDegistir('urunSec')">🍔 Ürün Seç</button>
+            }
+            <button class="tab-btn @(odenenHavuz > 0 ? "active" : "")" onclick="tabDegistir('esitBol')">➗ Eşit Böl</button>
+            <button class="tab-btn" onclick="tabDegistir('tutarGir')">💰 Tutar Gir</button>
+        </div>
+
+        @if (odenenHavuz == 0)
+        {
+            <div id="urunSec" class="tab-content active">
+                <p style="color:#636e72; font-size:14px; margin-top:0;">Ödemek istediğiniz ürünleri işaretleyin:</p>
+                <ul class="urun-liste">
+                    @foreach (var item in Model)
+                    {
+                        <li>
+                            <label class="checkbox-container">
+                                <input type="checkbox" class="urun-check" value="@item.SiparisId" data-fiyat="@item.Fiyat" onchange="urunFiyatGuncelle()">
+                                <span>@item.UrunAdi</span>
+                            </label>
+                            <span style="font-weight:bold; color:#2d3436;">@item.Fiyat ₺</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div id="esitBol" class="tab-content @(odenenHavuz > 0 ? "active" : "")">
+            <p style="color:#636e72; font-size:14px; margin-top:0; text-align:center;">Kalan hesabı kaç kişi ödeyeceksiniz?</p>
+            <input type="number" id="kisiSayisi" class="input-alan" placeholder="Örn: 3" min="2" oninput="kisiBasiHesapla()">
+            <p id="kisiBasiCikti" style="text-align:center; font-size:24px; color:#FC6076; font-weight:bold; margin-top:15px; display:none;"></p>
+        </div>
+
+        <div id="tutarGir" class="tab-content">
+            <p style="color:#636e72; font-size:14px; margin-top:0; text-align:center;">Ödemek istediğiniz miktarı girin:</p>
+            <input type="number" id="serbestTutar" class="input-alan" placeholder="0.00 ₺" min="1" oninput="butonGuncelle()">
+        </div>
+
+        <button class="ode-btn" id="btnOdemeYap" onclick="sanalPosCalistir()">
+            <span id="btnTutar">0.00 ₺</span> ÖDE
+        </button>
+    }
+
+    <script>
+        let aktifSekme = '@(odenenHavuz == 0 ? "urunSec" : "esitBol")';
+        let odenecekTutar = 0;
+        const toplamHesap = @kalanToplam.ToString("0.00").Replace(",", ".");
+
+        function tabDegistir(sekmeId) {
+            aktifSekme = sekmeId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(sekmeId).classList.add('active');
+            event.target.classList.add('active');
+            
+            odenecekTutar = 0;
+            butonGuncelle();
+        }
+
+        function urunFiyatGuncelle() {
+            odenecekTutar = 0;
+            document.querySelectorAll('.urun-check:checked').forEach(cb => {
+                odenecekTutar += parseFloat(cb.getAttribute('data-fiyat'));
+            });
+            butonGuncelle();
+        }
+
+        function kisiBasiHesapla() {
+            let kisi = parseInt(document.getElementById('kisiSayisi').value);
+            if (kisi > 1) {
+                odenecekTutar = toplamHesap / kisi;
+                document.getElementById('kisiBasiCikti').style.display = 'block';
+                document.getElementById('kisiBasiCikti').innerText = "Kişi Başı: " + odenecekTutar.toFixed(2) + " ₺";
+            } else {
+                odenecekTutar = 0;
+                document.getElementById('kisiBasiCikti').style.display = 'none';
+            }
+            butonGuncelle();
+        }
+
+        function butonGuncelle() {
+            if(aktifSekme === 'tutarGir') {
+                let girilen = document.getElementById('serbestTutar').value;
+                odenecekTutar = girilen ? parseFloat(girilen) : 0;
+                
+                if(odenecekTutar > toplamHesap) {
+                    odenecekTutar = toplamHesap;
+                    document.getElementById('serbestTutar').value = odenecekTutar;
+                }
+            }
+
+            let btn = document.getElementById('btnTutar');
+            if(btn) btn.innerText = odenecekTutar.toFixed(2) + " ₺";
+        }
+
+        function sanalPosCalistir() {
+            if (odenecekTutar <= 0) {
+                alert("Lütfen ödemek için bir seçim yapın veya tutar girin!");
+                return;
+            }
+
+            const overlay = document.getElementById('pos-overlay');
+            const posText = document.getElementById('pos-text');
+            overlay.style.display = 'flex';
+            posText.innerText = "Bankayla iletişim kuruluyor...";
+
+            setTimeout(() => { posText.innerText = "Kart bilgileri doğrulanıyor..."; }, 1500);
+            setTimeout(() => { posText.innerText = "Ödeme onaylandı! 🎉"; posText.style.color = "#2ecc71"; document.querySelector('.spinner').style.display = 'none'; }, 3000);
+
+            setTimeout(() => {
+                let gidenIdler = "";
+                let gidenTutar = 0;
+
+                if (aktifSekme === 'urunSec') {
+                    let secilenler = [];
+                    document.querySelectorAll('.urun-check:checked').forEach(cb => secilenler.push(cb.value));
+                    gidenIdler = secilenler.join(',');
+                } else {
+                    gidenTutar = odenecekTutar;
+                }
+
+                let formData = new FormData();
+                formData.append("masaId", "@ViewBag.MasaId");
+                formData.append("token", "@ViewBag.Token");
+                formData.append("seciliSiparisIdleri", gidenIdler);
+                formData.append("odenenMiktar", gidenTutar.toFixed(2));
+
+                fetch('/Home/OdemeIsleminiTamamla', { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.basarili) {
+                        window.location.reload(); 
+                    } else {
+                        alert(data.mesaj);
+                        overlay.style.display = 'none';
+                    }
+                });
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

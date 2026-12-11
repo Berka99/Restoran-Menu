@@ -1,0 +1,7 @@
+Hocam merhaba,
+Sistemi tam kapasite inceleyebilmek için Kasa uygulamasının içinden admin girişi yapabilirsiniz.
+
+Kullanıcı Adı: admin
+Şifre: 1234
+
+Not: Sistem ilk kez çalıştırıldığında veritabanı ve örnek ürünler arka planda otomatik olarak oluşturulacaktır.
